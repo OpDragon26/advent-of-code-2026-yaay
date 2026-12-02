@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AOC2026")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fd5cf61e9f18c55097bf7d3627f4323d77087ef4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9236d5da03dbaee224bdb5416f642fe1d00f602f")]
 [assembly: System.Reflection.AssemblyProductAttribute("AOC2026")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AOC2026")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

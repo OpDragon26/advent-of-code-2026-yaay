@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\szalai.mate\\RiderProjects\\AOC2026\\AOC2026\\AOC2026.csproj": {}
+    "C:\\Users\\szalai.mate\\RiderProjects\\advent-of-code-2026-yaay\\AOC2026\\AOC2026.csproj": {}
   },
   "projects": {
-    "C:\\Users\\szalai.mate\\RiderProjects\\AOC2026\\AOC2026\\AOC2026.csproj": {
+    "C:\\Users\\szalai.mate\\RiderProjects\\advent-of-code-2026-yaay\\AOC2026\\AOC2026.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\szalai.mate\\RiderProjects\\AOC2026\\AOC2026\\AOC2026.csproj",
+        "projectUniqueName": "C:\\Users\\szalai.mate\\RiderProjects\\advent-of-code-2026-yaay\\AOC2026\\AOC2026.csproj",
         "projectName": "AOC2026",
-        "projectPath": "C:\\Users\\szalai.mate\\RiderProjects\\AOC2026\\AOC2026\\AOC2026.csproj",
+        "projectPath": "C:\\Users\\szalai.mate\\RiderProjects\\advent-of-code-2026-yaay\\AOC2026\\AOC2026.csproj",
         "packagesPath": "C:\\Users\\szalai.mate\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\szalai.mate\\RiderProjects\\AOC2026\\AOC2026\\obj\\",
+        "outputPath": "C:\\Users\\szalai.mate\\RiderProjects\\advent-of-code-2026-yaay\\AOC2026\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

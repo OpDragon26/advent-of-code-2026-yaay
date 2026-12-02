@@ -1,0 +1,17 @@
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\bin\Debug\net10.0\AOC2026.exe
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\bin\Debug\net10.0\AOC2026.deps.json
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\bin\Debug\net10.0\AOC2026.runtimeconfig.json
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\bin\Debug\net10.0\AOC2026.dll
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\bin\Debug\net10.0\AOC2026.pdb
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\obj\Debug\net10.0\AOC2026.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\obj\Debug\net10.0\AOC2026.AssemblyInfoInputs.cache
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\obj\Debug\net10.0\AOC2026.AssemblyInfo.cs
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\obj\Debug\net10.0\AOC2026.csproj.CoreCompileInputs.cache
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\obj\Debug\net10.0\AOC2026.sourcelink.json
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\obj\Debug\net10.0\AOC2026.dll
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\obj\Debug\net10.0\refint\AOC2026.dll
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\obj\Debug\net10.0\AOC2026.pdb
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\obj\Debug\net10.0\AOC2026.genruntimeconfig.cache
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\obj\Debug\net10.0\ref\AOC2026.dll
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\bin\Debug\net10.0\Day02\Input\Input.txt
+C:\Users\szalai.mate\RiderProjects\advent-of-code-2026-yaay\AOC2026\bin\Debug\net10.0\Day02\Input\Test.txt
