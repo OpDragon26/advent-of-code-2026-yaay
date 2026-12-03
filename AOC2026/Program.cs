@@ -1,4 +1,4 @@
-﻿using AOC2026.Day02;
+﻿using AOC2026.Day03;
 
 
 PartOne s1 =  new PartOne();

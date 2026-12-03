@@ -34,7 +34,7 @@ public abstract class Solution<T>(int day, bool separateTest = false, int part =
         if (benchmark)
             Console.WriteLine($"Test completed in {sw.ElapsedMilliseconds} ms");
         
-        return solution;
+        return Format(solution);
     }
     
     public string Complete(bool benchmark = true)
@@ -48,7 +48,12 @@ public abstract class Solution<T>(int day, bool separateTest = false, int part =
         if (benchmark)
             Console.WriteLine($"Complete input completed in {sw.ElapsedMilliseconds} ms");
         
-        return solution;
+        return Format(solution);
+    }
+
+    private string Format(string result)
+    {
+        return $"Result: {result}";
     }
 }
 
