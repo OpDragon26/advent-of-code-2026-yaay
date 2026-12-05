@@ -1,3 +1,5 @@
+using System.Runtime.Intrinsics.X86;
+
 namespace AOC2026.Lib;
 
 public static class Utils
@@ -5,5 +7,57 @@ public static class Utils
     public static (int x, int y) Offset(this (int x, int y) origin, (int x, int y) offset)
     {
         return (origin.x + offset.x, origin.y + offset.y);
+    }
+
+    public static int ToInt(this char c)
+    {
+        return c - '0';
+    }
+
+    public static T[][] CombinationsDistinct<T>(this T[] input, int limit)
+    {
+        List<T[]> combinations = new();
+        
+        for (int i = 0; i < 1 << input.Length; i++)
+        {
+            if (Popcnt.PopCount((uint)i) > limit)
+                continue;
+
+            List<T> combination = new();
+            for (int j = 0; j < input.Length; j++)
+                if (((1 << j) & i) != 0)
+                    combination.Add(input[j]);
+            combinations.Add(combination.ToArray());
+        }
+        
+        return combinations.ToArray();
+    }
+
+    public static List<T>[] Combinations<T>(this IEnumerable<T> input, int limit)
+    {
+        if (limit == 1)
+            return input.Select(a => new List<T>([a])).ToArray();
+        List<List<T>> combinations = input.Combinations<T>(limit - 1).ToList();
+        foreach (T item in input)
+        {
+            List<List<T>> newSet = input.Combinations<T>(limit - 1).ToList();
+            foreach (List<T> list in newSet)
+            {
+                list.Add(item);
+                combinations.Add(list);
+            }
+        }
+        return combinations.ToArray();
+    }
+
+    public static HashSet<T> DistinctHash<T>(this IEnumerable<T> enumerable)
+    {
+        return new HashSet<T>(enumerable);
+    }
+    
+    public static void AddRange<T>(this HashSet<T> set, IEnumerable<T> collection)
+    {
+        foreach (var item in collection)
+            set.Add(item);
     }
 }
