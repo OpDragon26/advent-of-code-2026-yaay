@@ -24,17 +24,7 @@ public class PartTwo() : Solution(6)
             int[] connection = data[1].Split(',').Select(int.Parse).ToArray();
 
             foreach (int c in connection)
-            {
-                if (Connections.ContainsKey(first))
-                    Connections[first].Add(c);
-                else
-                    Connections[first] = [c];
-                
-                if (Connections.ContainsKey(c))
-                    Connections[c].Add(first);
-                else
-                    Connections[c] = [first];
-            }
+                Connect(first, c);
         }
 
         foreach (int origin in KnownCoordinates.Keys)
@@ -51,6 +41,19 @@ public class PartTwo() : Solution(6)
 
         (int x, int y) found = CoordinateCandidates[0];
         return $"{found.x},{found.y}";
+    }
+
+    private void Connect(int first, int second)
+    {
+        if (Connections.ContainsKey(first))
+            Connections[first].Add(second);
+        else
+            Connections[first] = [second];
+                
+        if (Connections.ContainsKey(second))
+            Connections[second].Add(first);
+        else
+            Connections[second] = [first];
     }
 
     private void CalculateDistances(int origin)
