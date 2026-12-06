@@ -60,4 +60,9 @@ public static class Utils
         foreach (var item in collection)
             set.Add(item);
     }
+
+    public static int OrthogonalDistance(this (int x, int y) first, (int x, int y) second)
+    {
+        return Math.Abs(first.x - second.x) + Math.Abs(first.y - second.y);
+    }
 }
