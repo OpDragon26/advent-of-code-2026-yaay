@@ -2,160 +2,86 @@ using AOC2026.Lib;
 
 namespace AOC2026.Day07;
 
-public abstract class Dependency(Dictionary<string, (int x, int y)> knownCoordinates)
+public abstract class Dependency()
 {
-    public abstract bool Satisfied { get; }
+    public Type Sort;
 
-    public abstract bool TrySatisfy(out (string key, (int x, int y) value) result);
-    protected Dictionary<string, (int x, int y)> KnownCoordinates = knownCoordinates;
-
-    public static Dependency Parse(Dictionary<string, (int x, int y)> knownCoordinates, string input)
+    public virtual string[] Assertion(Dictionary<string, (int x, int y)> knownCoordinates)
+    {
+        return [];
+    }
+    public static Dependency Parse(string input)
     {
         string[] tokens = input.Split();
         if (tokens[2] == "at") // absolute
-            return new RootNode(knownCoordinates, tokens[0], Utils.ParseCoordinate(tokens[3]));
+            return new RootNode(tokens[0], Utils.ParseCoordinate(tokens[3])) { Sort = Type.Root };
         if (tokens[2] == "between")
-            return new BetweenNode(knownCoordinates, tokens[0], tokens[3], tokens[5]);
+            return new BetweenNode(tokens[0], tokens[3], tokens[5]) { Sort = Type.Between };
         // relative
-        return new RelativeNode(knownCoordinates, tokens[4], tokens[0], Utils.ParseCoordinate(tokens[2]));
+        return new RelativeNode(tokens[4], tokens[0], Utils.ParseCoordinate(tokens[2])) { Sort = Type.Relative };
+    }
+
+    public enum Type
+    {
+        Root,
+        Between,
+        Relative
     }
 }
 
-public class RootNode(Dictionary<string, (int x, int y)> knownCoordinates,string name, (int x, int y) value) : Dependency(knownCoordinates)
+public class RootNode(string name, (int x, int y) value) : Dependency
 {
     public readonly (int x, int y) Value = value;
     public readonly string Name = name;
-    private bool satisfied;
-    public override bool Satisfied => satisfied;
-
-    public override bool TrySatisfy(out (string key, (int x, int y) value) result)
-    {
-        result = (Name, Value);
-        satisfied = true;
-        return true;
-    }
-
-    public override string ToString()
-    {
-        return $"Root: {Name} - {Value}";
-    }
 }
 
-public class RelativeNode(Dictionary<string, (int x, int y)> knownCoordinates, string origin, string target, (int x, int y) offset) : Dependency(knownCoordinates)
+public class RelativeNode(string origin, string target, (int x, int y) offset) : Dependency
 {
     public readonly (int x, int y) Offset = offset; // origin + offset = target
     public readonly string Origin = origin;
     public readonly string Target = target;
-    private bool satisfied;
-    public override bool Satisfied => satisfied;
 
-    public override string ToString()
+    public override string[] Assertion(Dictionary<string, (int x, int y)> knownCoordinates)
     {
-        return $"Relative: with offset {Offset}" +
-               $"\n|Origin: {Origin} - {(KnownCoordinates.TryGetValue(Origin, out var origin) ? origin : "Not Found")}" +
-               $"\n|Target: {Target} - {(KnownCoordinates.TryGetValue(Target, out var target) ? target : "Not Found")}" +
-               $"\n\\{(Satisfied ? "Satisfied" : "Not satisfied")}";
-    }
-
-    public override bool TrySatisfy(out (string key, (int x, int y) value) result)
-    {
-        if (knownCoordinates.TryGetValue(Origin, out var origin))
-        {
-            if (knownCoordinates.ContainsKey(Target))
-            {
-                result = ("", (-1,-1));
-                satisfied = true;
-                return false;
-            }
-            
-            (int x, int y) target = origin.Offset(Offset);
-            
-            result = (Target, target);
-            satisfied = true;
-            return true;
-        }
+        // (assert (= (+ originX offsetX) targetX))
+        // (assert (= (+ originY offsetY) targetY))
+        string targetX = knownCoordinates.TryGetValue(Target, out var t1) ? t1.x.ToString() : $"{Target}x";
+        string targetY = knownCoordinates.TryGetValue(Target, out var t2) ? t2.y.ToString() : $"{Target}y";
+        string originX = knownCoordinates.TryGetValue(Origin, out var o1) ? o1.x.ToString() : $"{Origin}x";
+        string originY = knownCoordinates.TryGetValue(Origin, out var o2) ? o2.y.ToString() : $"{Origin}y";
         
-        else if (knownCoordinates.TryGetValue(Target, out var target))
-        {
-            (int x, int y) foundOrigin = target.Offset(Offset.Apply(x => -x));
-
-            result = (Origin, foundOrigin);
-            satisfied = true;
-            return true;
-        }
-        
-        result = ("", (-1,-1));
-        return false;
+        return
+        [
+            $"(assert (= (+ {originX} {Offset.x}) {targetX}))",
+            $"(assert (= (+ {originY} {Offset.y}) {targetY}))",
+        ];
     }
 }
 
-public class BetweenNode(Dictionary<string, (int x, int y)> knownCoordinates, string middle, string sourceOne, string sourceTwo) : Dependency(knownCoordinates)
+public class BetweenNode(string middle, string sourceOne, string sourceTwo) : Dependency
 {
     public readonly string Middle = middle;
     public readonly string SourceOne = sourceOne;
     public readonly string SourceTwo = sourceTwo;
-    private bool satisfied;
-    public override bool Satisfied => satisfied;
 
-    public override string ToString()
+    public override string[] Assertion(Dictionary<string, (int x, int y)> knownCoordinates)
     {
-        return $"Between:" +
-               $"\n|One: {SourceOne} - {(KnownCoordinates.TryGetValue(SourceOne, out var one) ? one : "Not Found")}" +
-               $"\n|Middle: {Middle} - {(KnownCoordinates.TryGetValue(Middle, out var middle) ? middle : "Not Found")}" +
-               $"\n|Two: {SourceTwo} - {(KnownCoordinates.TryGetValue(SourceTwo, out var two) ? two : "Not Found")}" +
-               $"\n\\{(Satisfied ? "Satisfied" : "Not satisfied")}";
+        // (assert (= (/ (+ s1X s2X) 2) middleX))
+        // (assert (= (/ (+ s1Y s2Y) 2) middleY))
+
+        string middleX = knownCoordinates.TryGetValue(Middle, out var m1) ? m1.x.ToString() : $"{Middle}x";
+        string middleY = knownCoordinates.TryGetValue(Middle, out var m2) ? m2.y.ToString() : $"{Middle}y";
+        string s1X = knownCoordinates.TryGetValue(SourceOne, out var s11) ? s11.x.ToString() : $"{SourceOne}x";
+        string s1Y = knownCoordinates.TryGetValue(SourceOne, out var s12) ? s12.y.ToString() : $"{SourceOne}y";
+        string s2X = knownCoordinates.TryGetValue(SourceTwo, out var s21) ? s21.x.ToString() : $"{SourceTwo}x";
+        string s2Y = knownCoordinates.TryGetValue(SourceTwo, out var s22) ? s22.y.ToString() : $"{SourceTwo}y";
+
+        return
+        [
+            $"(assert (= (/ (+ {s1X} {s2X}) 2) {middleX}))",
+            $"(assert (= (/ (+ {s1Y} {s2Y}) 2) {middleY}))",
+        ];
     }
 
-    public override bool TrySatisfy(out (string key, (int x, int y) value) result)
-    {
-        if (knownCoordinates.TryGetValue(Middle, out var middle))
-        {
-            // found middle
-            if (knownCoordinates.TryGetValue(SourceOne, out var sourceOne))
-            {
-                //found all
-                if (knownCoordinates.ContainsKey(SourceTwo))
-                {
-                    result = ("", (-1,-1));
-                    satisfied = true;
-                    return false;
-                }
-                
-                // found middle & source 1, looking for source 2
-                
-                (int x, int y) offset = sourceOne.FindOffsetTo(middle);
-                (int x, int y) foundTarget = middle.Offset(offset);
-
-                satisfied = true;
-                result = (SourceTwo, foundTarget);
-                return true;
-            }
-            if (knownCoordinates.TryGetValue(SourceTwo, out var sourceTwo))
-            {
-                // found middle & source 2, looking for source 1
-                
-                (int x, int y) offset = sourceTwo.FindOffsetTo(middle);
-                (int x, int y) foundSource = middle.Offset(offset);
-                
-                satisfied = true;
-                result = (SourceOne, foundSource);
-                return true;
-            }
-            
-            // only found middle (insufficient)
-            result = ("", (-1,-1));
-            return false;
-        }
-        else if (knownCoordinates.TryGetValue(SourceOne, out var first) &&
-                 knownCoordinates.TryGetValue(SourceTwo, out var second))
-        {
-            result = (Middle, first.Offset(second).Apply(x => x/2));
-            satisfied = true;
-            return true;
-        }
-        
-        // insufficient
-        result = ("", (-1,-1));
-        return false;
-    }
+    
 }

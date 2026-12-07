@@ -14,7 +14,7 @@ public static class Utils
         return (target.x - origin.x, target.y - origin.y);
     }
 
-    public static (int x, int y) Apply(this (int x, int y) origin, Func<int, int> func)
+    public static (T2 x, T2 y) Apply<T1, T2>(this (T1 x, T1 y) origin, Func<T1, T2> func)
     {
         return (func(origin.x), func(origin.y));
     }
