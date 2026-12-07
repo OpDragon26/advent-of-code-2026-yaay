@@ -55,7 +55,7 @@ public class PartTwo() : Solution(7)
         
         File.WriteAllLines("smt-output.txt", SMTFile);
         
-        return "Result written to 'smt-output.txt'";
+        return "SMT-LIB2 input written to 'smt-output.txt'";
     }
 
     private Dictionary<string, (int x, int y)> ExtractConstants(Dependency[] Dependencies)
