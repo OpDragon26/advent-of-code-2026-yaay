@@ -31,6 +31,7 @@ public class PartTwo() : Solution(6)
             CalculateDistances(origin);
         
         (int x, int y)[] CoordinateCandidates = FindCoordinateCandidates(2026);
+        //Console.WriteLine(string.Join(' ', Distances[2026].Values));
         while (CoordinateCandidates.Length > 1)
         {
             FindUnambiguousCoordinates();

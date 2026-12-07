@@ -8,6 +8,22 @@ public static class Utils
     {
         return (origin.x + offset.x, origin.y + offset.y);
     }
+    
+    public static (int x, int y) FindOffsetTo(this (int x, int y) origin, (int x, int y) target)
+    {
+        return (target.x - origin.x, target.y - origin.y);
+    }
+
+    public static (int x, int y) Apply(this (int x, int y) origin, Func<int, int> func)
+    {
+        return (func(origin.x), func(origin.y));
+    }
+
+    public static (int x, int y) ParseCoordinate(string coords)
+    {
+        string[] parts = coords.Split(',');
+        return (int.Parse(parts[0]), int.Parse(parts[1]));
+    }
 
     public static int ToInt(this char c)
     {
