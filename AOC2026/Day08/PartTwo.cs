@@ -39,7 +39,7 @@ public class PartTwo() : Solution<(string seed, long start, int length)>(8)
         return 2 * (n-1) - localIndex;
     }
 
-private (long from, long to) GetBracket(long l, long n)
+    private (long from, long to) GetBracket(long l, long n)
     {
         if (n == 0)
             return (0, l);
