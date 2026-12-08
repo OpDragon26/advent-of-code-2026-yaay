@@ -4,19 +4,19 @@ public class PartTwo() : Solution<(string seed, ulong start, uint length)>(8)
 {
     protected override string Solve((string seed, ulong start, uint length) input)
     {
-        List<(ulong from, ulong to)> Brackets = [(0UL,(ulong)input.seed.Length)]; // (incl,excl)
-        ulong n = 1;
-        while (Brackets[^1].to < input.start + input.length)
-        {
-            //Console.WriteLine(Brackets[^1]);
-            ulong end = Brackets[^1].to;
-            Brackets.Add((end, end + n));
-            n++;
-        }
+        
+    }
 
-        Console.WriteLine(Brackets.Count);
+    private (ulong from, ulong to) GetBracket(uint l, uint n)
+    {
+        ulong start = (((n * n) - n) / 2) + l;
+        return (start, start + n);
+    }
 
-        return "";
+    private (ulong from, ulong to) BracketOf(ulong index, uint l)
+    {
+        if (index < l)
+            return (0, l);
     }
     
     protected override (string seed, ulong start, uint length) ParseInput(string[] lines)
@@ -25,7 +25,7 @@ public class PartTwo() : Solution<(string seed, ulong start, uint length)>(8)
         ulong start = ulong.Parse(lines[1].Split(':')[1][1..]);
         uint length = uint.Parse(lines[2].Split(':')[1][1..]);
 
-        start += 100000000000000;
+        //start += 100000000000000;
         
         return (seed, start, length);
     }
