@@ -32,14 +32,9 @@ public class PartTwo() : Solution<(string seed, long start, int length)>(8)
     
     long BacktraceIndex(long i, long l)
     {
-        //Console.WriteLine($"Backtrace {i} with l {l}");
         int n = BracketIndex(i, l);
-        //Console.WriteLine($"n: {n}");
         (long from, long to) bracket = GetBracket(l, n);
-        //Console.WriteLine($"bracket: {bracket.from}-{bracket.to}");
         long localIndex = i - bracket.from;
-        //Console.WriteLine($"local: {localIndex}");
-        //Console.WriteLine($"result: {2 * (n-1) - localIndex}");
         
         return 2 * (n-1) - localIndex;
     }
