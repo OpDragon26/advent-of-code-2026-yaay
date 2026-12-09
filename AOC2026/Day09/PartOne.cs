@@ -10,12 +10,17 @@ public class PartOne() : Solution<Trace[,]>(9)
         //Print(input);
         //FitCheck(input, 1, 2, new(), true);
         //Console.WriteLine(new Trace('L').FitsTo(Compat.Any, Compat.Open, Compat.Closed, Compat.Closed));
+        
+        return Sum(input).ToString();
+    }
 
+    protected static ulong Sum(Trace[,] input)
+    {
         ulong sum = 0;
         for (uint i = 1; i < input.GetLength(0)-1; i++)
         for (uint j = 1; j < input.GetLength(1)-1; j++)
             sum += input[i, j].PrintTime * (j + ((i - 1) * 1000));
-        return sum.ToString();
+        return sum;
     }
 
     protected static void FillCircuitBoardPartial(Trace[,] input)
