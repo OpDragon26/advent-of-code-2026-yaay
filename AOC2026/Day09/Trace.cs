@@ -40,6 +40,17 @@ public struct Trace(char c) : IEquatable<Trace>
         };
     }
 
+    public ((int x, int y) first, (int x, int y) second) Offsets => Char switch
+    {
+        '|' => ((0, 1), (0, -1)),
+        '-' => ((1, 0), (-1, 0)),
+        'F' => ((1, 0), (0, 1)),
+        '7' => ((-1, 0), (0, 1)),
+        'J' => ((-1, 0), (0, -1)),
+        'L' => ((1, 0), (0, -1)),
+        _ => ((0, 0), (0, 0))
+    };
+
     public ulong PrintTime => Char switch
     {
         '|' => 2,

@@ -14,6 +14,23 @@ public static class Utils
         return (target.x - origin.x, target.y - origin.y);
     }
 
+    public static T Pick<T>(this (T, T) origin, Func<T, bool> predicate)
+    {
+        if (predicate(origin.Item1))
+            return origin.Item1;
+        return origin.Item2;
+    }
+
+    public static int Count<T>(this T[,] array, Func<T, bool> predicate)
+    {
+        int count = 0;
+        for (int i = 0; i < array.GetLength(0); i++)
+        for (int j = 0; j < array.GetLength(1); j++)
+            if (predicate(array[i, j]))
+                count++;
+        return count;
+    }
+
     public static (T2 x, T2 y) Apply<T1, T2>(this (T1 x, T1 y) origin, Func<T1, T2> func)
     {
         return (func(origin.x), func(origin.y));

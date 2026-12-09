@@ -2,7 +2,7 @@
 
 public class PartOne() : Solution<Trace[,]>(9)
 {
-    protected static readonly Trace[] Candidates = [new('|'), new('-'), new('F'), new('7'), new('L'), new('J')];
+    public static readonly Trace[] Candidates = [new('|'), new('-'), new('F'), new('7'), new('L'), new('J')];
     protected override string Solve(Trace[,] input)
     {
         FillCircuitBoardPartial(input);
@@ -49,7 +49,7 @@ public class PartOne() : Solution<Trace[,]>(9)
         }
     }
 
-    protected static void FitCheck(Trace[,] traces, int i, int j, HashSet<Trace> fits, bool debug = false)
+    private static void FitCheck(Trace[,] traces, int i, int j, HashSet<Trace> fits, bool debug = false)
     {
         Compat top = traces[i, j - 1].Bottom;
         Compat bottom = traces[i, j + 1].Top;
