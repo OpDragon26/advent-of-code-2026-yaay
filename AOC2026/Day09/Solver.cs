@@ -5,7 +5,8 @@ namespace AOC2026.Day09;
 public class Solver
 {
     private readonly Trace[,] Circuit;
-    private readonly Dictionary<(int x, int y), Trace> Taken;
+    public readonly Dictionary<(int x, int y), Trace> Taken;
+    public readonly HashSet<(int x, int y)> Path;
     private readonly (int x, int y) Start;
     private readonly int BrokenCount;
     private Trace this[int x, int y] => Taken.TryGetValue((x,y), out var t) ? t : Circuit[x, y];
@@ -15,11 +16,12 @@ public class Solver
     private readonly (int x, int y) Previous;
     public readonly int Depth;
     
-    public Solver(Trace[,] circuit, Dictionary<(int x, int y), Trace> taken, (int x, int y) start, (int x, int y) current, (int x, int y) previous, int depth, int brokenCount = -1)
+    public Solver(Trace[,] circuit, Dictionary<(int x, int y), Trace> taken, HashSet<(int x, int y)> path, (int x, int y) start, (int x, int y) current, (int x, int y) previous, int depth, int brokenCount = -1)
     {
         BrokenCount = brokenCount == -1 ? circuit.Count(t => t.Replacable) : brokenCount;
         Circuit = circuit;
         Taken = new(taken);
+        Path = new(path);
         Start = start;
         Current = current;
         Previous = previous;
@@ -43,7 +45,8 @@ public class Solver
         if (!this[Current].Replacable)
         {
             (int x, int y) next = Current.Offset(this[Current].Offsets.Pick(t => Current.Offset(t) != Previous));
-            Solver solver = new Solver(Circuit, Taken, Start, next, Current, Depth + 1, BrokenCount);
+            Solver solver = new Solver(Circuit, Taken, Path, Start, next, Current, Depth + 1, BrokenCount);
+            solver.Path.Add(Current);
             queue.Enqueue(solver);
         }
         else
@@ -52,8 +55,9 @@ public class Solver
             foreach (Trace candidate in candidates)
             {
                 (int x, int y) next = Current.Offset(candidate.Offsets.Pick(t => Current.Offset(t)  != Previous));
-                Solver solver = new Solver(Circuit, Taken, Start, next, Current, Depth + 1, BrokenCount);
+                Solver solver = new Solver(Circuit, Taken, Path, Start, next, Current, Depth + 1, BrokenCount);
                 solver.Taken.Add(Current, candidate);
+                solver.Path.Add(Current);
                 queue.Enqueue(solver);
             }
         }

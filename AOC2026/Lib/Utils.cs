@@ -31,6 +31,14 @@ public static class Utils
         return count;
     }
 
+    public static void Replace<T>(this T[,] array, T from, T newItem) where T : IEquatable<T>
+    {
+        for (int i = 0; i < array.GetLength(0); i++)
+        for (int j = 0; j < array.GetLength(1); j++)
+            if (array[i, j].Equals(from))
+                array[i, j] = newItem;
+    }
+
     public static (T2 x, T2 y) Apply<T1, T2>(this (T1 x, T1 y) origin, Func<T1, T2> func)
     {
         return (func(origin.x), func(origin.y));
