@@ -28,14 +28,27 @@ public class PartTwo : PartOne
                 depth = branch.Depth;
                 Console.WriteLine($"Depth: {depth} Nodes: {nodes}");
                 nodes = 0;
-                
-                foreach (Hole hole in holes)
-                foreach (Solver solver in searchTree)
-                    if (!hole.ValidatePath(solver.Path))
+
+                if (depth % 10 == 0)
+                {
+                    Queue<Solver> newSearchTree = new();
+                    foreach (Solver solver in searchTree)
                     {
-                        
+                        bool valid = true;
+                        foreach (Hole hole in holes)
+                            if (!hole.ValidatePath(solver.Path))
+                            {
+                                valid = false;
+                                break;
+                            }
+                        if (valid)
+                            newSearchTree.Enqueue(solver);
                     }
+                    
+                    searchTree = newSearchTree;
+                }
             }
+                
             if (branch.TrySolve(searchTree))
             {
                 branch.Apply();

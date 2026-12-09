@@ -5,6 +5,7 @@ namespace AOC2026.Day09;
 public class Hole
 {
     public readonly HashSet<(int x, int y)> Traces;
+    private readonly HashSet<(int x, int y)> Exits;
     
     public Hole(Trace[,] circuit, HashSet<(int x, int y)> traces)
     {
@@ -29,11 +30,12 @@ public class Hole
                 exits.Add(target);
         }
         Traces.AddRange(exits);
+        Exits = exits;
     }
 
     public bool ValidatePath(HashSet<(int x, int y)> path)
     {
-        return Traces.All(path.Contains);
+        return !(Exits.Count(x => !path.Contains(x)) == 0 && Traces.Count(x => !path.Contains(x)) != 0);
     }
 
     public override string ToString()
