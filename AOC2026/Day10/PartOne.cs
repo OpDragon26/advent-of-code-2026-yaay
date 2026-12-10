@@ -20,7 +20,7 @@ public class PartOne() : Solution<List<List<Area>>>(10)
                     (1, 1),
                     solver => solver.Current == area.End
                 ).Count - 1;
-                Console.WriteLine(count);
+                //Console.WriteLine(count);
                 regionCount += count;
             }
 
