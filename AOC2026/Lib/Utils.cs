@@ -44,6 +44,11 @@ public static class Utils
         return (func(origin.x), func(origin.y));
     }
 
+    public static bool Any<T>(this (T, T) origin, Func<T, bool> predicate)
+    {
+        return predicate(origin.Item1) || predicate(origin.Item2);
+    }
+
     public static (int x, int y) ParseCoordinate(string coords)
     {
         string[] parts = coords.Split(',');

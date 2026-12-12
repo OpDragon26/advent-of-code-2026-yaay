@@ -7,56 +7,12 @@ public class PartTwo : PartOne
     protected override string Solve(Trace[,] input)
     {
         FillCircuitBoardPartial(input);
-        //Print(input);
+        Print(input);
         
-        List<Hole> holes = GenerateHoles(input);
-        //Console.WriteLine(string.Join('\n', holes));
+        HashSet<(int x, int y)> exitPoints = FindExitPoints(input);
+        Dictionary<(int x, int y), (int x, int y)> connections = FindExistingConnections(input, exitPoints);
         
-        (int x, int y) start = FindStartingCoordinates(input); // start is always F
-        (int x, int y) current = start.Offset((1, 0));
-
-        Queue<Solver> searchTree = new();
-        searchTree.Enqueue(new(input, new(), new(), start, current, start, 0));
-        int depth = 0;
-        int nodes = 0;
-        while (true)
-        {
-            nodes++;
-            Solver branch =  searchTree.Dequeue();
-            if (branch.Depth > depth)
-            {
-                depth = branch.Depth;
-                Console.WriteLine($"Depth: {depth} Nodes: {nodes}");
-                nodes = 0;
-
-                if (depth % 10 == 0)
-                {
-                    Queue<Solver> newSearchTree = new();
-                    foreach (Solver solver in searchTree)
-                    {
-                        bool valid = true;
-                        foreach (Hole hole in holes)
-                            if (!hole.ValidatePath(solver.Path))
-                            {
-                                valid = false;
-                                break;
-                            }
-                        if (valid)
-                            newSearchTree.Enqueue(solver);
-                    }
-                    
-                    searchTree = newSearchTree;
-                }
-            }
-                
-            if (branch.TrySolve(searchTree))
-            {
-                branch.Apply();
-                break;
-            }
-        }
-        
-        return Sum(input).ToString();
+        return "";
     }
 
     private static (int x, int y) FindStartingCoordinates(Trace[,] circuit)
@@ -68,11 +24,65 @@ public class PartTwo : PartOne
         throw new Exception("???");
     }
 
-    private static void FillHole(Trace[,] circuit, Hole hole, Solver filler)
+    private static HashSet<(int x, int y)> FindExitPoints(Trace[,] circuit)
     {
-        foreach ((int x, int y) trace in hole.Traces)
-            if (filler.Taken.TryGetValue(trace, out var t))
-                circuit[trace.x, trace.y] = t;
+        HashSet<(int x, int y)> exitPoints = new();
+        
+        for (int x = 1; x < circuit.GetLength(0)-1; x++)
+        for (int y = 1; y < circuit.GetLength(1) - 1; y++)
+        {
+            (int x, int y) source = (x, y);
+            if (!circuit[x,y].Replacable && circuit[x, y].Offsets
+                .Apply(offset => source.Offset(offset))
+                .Any(a => circuit[a.x, a.y].Replacable))
+                exitPoints.Add(source);
+        }
+            
+        return exitPoints;
+    }
+
+    private static Dictionary<(int x, int y), (int x, int y)> 
+        FindExistingConnections(Trace[,] circuit, HashSet<(int x, int y)> exitPoints)
+    {
+        Dictionary<(int x, int y), (int x, int y)> connections = new();
+        foreach ((int x, int y) exit in exitPoints)
+        {
+            if (connections.ContainsKey(exit))
+                continue;
+            (int x, int y) emptyNeighbour = circuit[exit.x, exit.y].Offsets
+                .Apply(x => exit.Offset(x))
+                .Pick(x => circuit[x.x, x.y].Replacable);
+            (int x, int y) connectedTo = FindConnection(circuit, exit, emptyNeighbour);
+            connections.Add(exit, connectedTo);
+            connections.TryAdd(connectedTo, exit);
+        }
+        return connections;
+    }
+    
+    private static (int x, int y) FindConnection(Trace[,] circuit, (int x, int y) current, (int x, int y) previous)
+    {
+        while (true)
+        {
+            Trace selected = circuit[current.x, current.y];
+            if (selected.Replacable)
+                return previous;
+            ((int x, int y), (int x, int y)) offsets = selected.Offsets;
+            (int x, int y) next = current.Offset(offsets.Item1.Offset(current) == previous ? offsets.Item2 : offsets.Item1);
+            previous = current;
+            current = next;
+        }
+    }
+
+    private static void Connect(Dictionary<(int x, int y), (int x, int y)> connections, 
+        (int x, int y) b, (int x, int y) c)
+    {
+        
+        (int x, int y) a = connections[b];
+        (int x, int y) d = connections[c];
+        connections[a] = d;
+        connections[d] = a;
+        connections.Remove(b);
+        connections.Remove(c);
     }
 
     private static List<Hole> GenerateHoles(Trace[,] circuit)
@@ -100,10 +110,21 @@ public class PartTwo : PartOne
                 else
                     numbered[i, j] = numbered[i - 1, j];
             }
+            else if (circuit[i, j - 1].Replacable)
+                numbered[i, j] = numbered[i, j - 1];
             else
                 numbered[i, j] = groupNumber++;
         }
 
+        /*
+        for (int i = 0; i < numbered.GetLength(1); i++)
+        {
+            for (int j = 0; j < numbered.GetLength(0); j++)
+                Console.Write(numbered[j,i].ToString().PadRight(4, ' '));
+            Console.WriteLine();
+        }
+        */
+        
         Dictionary<int, HashSet<(int x, int y)>> holes = new();
         for (int i = 1; i < circuit.GetLength(0)-1; i++)
         for (int j = 1; j < circuit.GetLength(1) - 1; j++)
