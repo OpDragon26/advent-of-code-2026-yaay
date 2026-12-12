@@ -91,6 +91,21 @@ public static class Utils
         return combinations.ToArray();
     }
 
+    public static Queue<T>[] DivvyUp<T>(this Queue<T> source, int parts)
+    {
+        Queue<T>[] result = new Queue<T>[parts];
+        for (int i = 0; i < parts; i++)
+            result[i] = new Queue<T>();
+
+        int index = 0;
+        while (source.Count > 0)
+        {
+            result[index].Enqueue(source.Dequeue());
+            index = (index + 1) % parts;
+        }
+        return result;
+    }
+
     public static HashSet<T> DistinctHash<T>(this IEnumerable<T> enumerable)
     {
         return new HashSet<T>(enumerable);

@@ -2,18 +2,17 @@ namespace AOC2026.Day11;
 
 public class Instruction
 {
-    private long Bonus;
-    private char Operation;
-    private Func<long, bool> Condition;
-    private bool HasCondition;
+    private readonly long Value;
+    private readonly char Operation;
+    private readonly Func<long, bool>? Condition;
+    private bool HasCondition => Condition is not null;
 
     public Instruction(string line)
     {
         string[] part = line.Split(' ');
         Operation = part[3][0];
-        Bonus = long.Parse(Operation == '+' ? part[4] : part[2]);
-        HasCondition = part.Length > 5;
-        if (HasCondition)
+        Value = long.Parse(Operation == '+' ? part[4] : part[2]);
+        if (part.Length > 5)
         {
             // contains condition
             Condition = part[7][0] == '<'
@@ -24,10 +23,26 @@ public class Instruction
 
     public long Execute(long acc)
     {
-        if (HasCondition && !Condition(acc))
+        if (HasCondition && !Condition!(acc))
             return acc;
         return Operation == '-'
-            ? Bonus - acc
-            : Bonus + acc;
+            ? Value - acc
+            : Value + acc;
+    }
+
+    public IEnumerable<long> Reverse(long acc)
+    {
+        long origin = Operation == '+'
+            ? acc - Value
+            : Value - acc;
+        if (!HasCondition)
+            yield return origin;
+        else
+        {
+            if (Execute(acc) == acc)
+                yield return acc;
+            if (Execute(origin) == acc)
+                yield return origin;
+        }
     }
 }
