@@ -36,7 +36,7 @@ public class PartOne() : Solution<Trace[,]>(9)
                 if (!input[i, j].Replacable)
                     continue;
                 
-                FitCheck(input, i, j, fits);
+                FitCheck(input, (i, j), fits);
 
                 if (fits.Count == 1)
                 {
@@ -49,12 +49,12 @@ public class PartOne() : Solution<Trace[,]>(9)
         }
     }
 
-    private static void FitCheck(Trace[,] traces, int i, int j, HashSet<Trace> fits, bool debug = false)
+    private static void FitCheck(Trace[,] traces, (int x, int y) at, HashSet<Trace> fits, bool debug = false)
     {
-        Compat top = traces[i, j - 1].Bottom;
-        Compat bottom = traces[i, j + 1].Top;
-        Compat right = traces[i + 1, j].Left;
-        Compat left = traces[i - 1, j].Right;
+        Compat top = traces[at.x, at.y - 1].Bottom;
+        Compat bottom = traces[at.x, at.y + 1].Top;
+        Compat right = traces[at.x + 1, at.y].Left;
+        Compat left = traces[at.x - 1, at.y].Right;
 
         foreach (var trace in Candidates)
         {
@@ -69,10 +69,10 @@ public class PartOne() : Solution<Trace[,]>(9)
         if (debug)
         {
             Console.WriteLine($"FitCheck:" +
-                              $"\nT: {top} {traces[i, j - 1]}" +
-                              $"\nB: {bottom} {traces[i, j + 1]}" +
-                              $"\nR: {right} {traces[i + 1, j]}" +
-                              $"\nL: {left} {traces[i - 1, j]}" +
+                              $"\nT: {top} {traces[at.x, at.y - 1]}" +
+                              $"\nB: {bottom} {traces[at.x, at.y + 1]}" +
+                              $"\nR: {right} {traces[at.x + 1, at.y]}" +
+                              $"\nL: {left} {traces[at.x - 1, at.y]}" +
                               $"\nFits: {string.Join(' ', fits)}");
         }
     }

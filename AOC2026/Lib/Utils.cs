@@ -30,6 +30,15 @@ public static class Utils
                 count++;
         return count;
     }
+    
+    public static bool Contains<T>(this T[,] array, Func<T, bool> predicate)
+    {
+        for (int i = 0; i < array.GetLength(0); i++)
+        for (int j = 0; j < array.GetLength(1); j++)
+            if (predicate(array[i, j]))
+                return true;
+        return false;
+    }
 
     public static void Replace<T>(this T[,] array, T from, T newItem) where T : IEquatable<T>
     {
