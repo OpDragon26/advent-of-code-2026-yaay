@@ -7,13 +7,15 @@ public class PartTwo : PartOne
     protected override string Solve(Trace[,] input)
     {
         FillCircuitBoardPartial(input);
-        //Print(input);
+        Print(input);
         
         HashSet<(int x, int y)> exitPoints = FindExitPoints(input);
         Dictionary<(int x, int y), (int x, int y)> connections = FindExistingConnections(input, exitPoints);
-                Console.WriteLine(input.Count(x => x.Replacable));
-        
+        List<Hole> holes = GenerateHoles(input);
 
+        Console.WriteLine(input.Count(x => x.Replacable));
+
+        int iteration = 0;
         while (input.Contains(trace => trace.Replacable))
         {
             //Print(input);
@@ -37,7 +39,9 @@ public class PartTwo : PartOne
 
                 //Console.WriteLine($"Exit: {exit}");
                 //Console.WriteLine($"Solutions:\n{string.Join('\n', solutions.Select(path => string.Join(' ', path.Select(x => x.Key))))}");
-                solutions.RemoveAll(x => x.ContainsKey(connections[exit]));
+                
+                solutions.RemoveAll(s => PathInvalid(s, connections, holes, exit));
+                
                 //Console.WriteLine($"Solutions after filter:\n{string.Join('\n', solutions.Select(path => string.Join(' ', path.Select(x => x.Key))))}");
                 
                 if (solutions.Count == 1)
@@ -53,13 +57,27 @@ public class PartTwo : PartOne
                 Console.WriteLine(input.Count(x => x.Replacable));
                 throw new Exception("No solution found");
             }
+
+            Console.WriteLine($"solution: {string.Join(' ', solution.Select(x => x.Key))}");
+            
             Apply(input, solution);
             FillCircuitBoardPartial(input);
+            
+            holes = GenerateHoles(input);
             exitPoints = FindExitPoints(input);
             connections = FindExistingConnections(input, exitPoints);
+
+            iteration++;
+            Console.WriteLine($"--Info--\n|iter: {iteration}\n|holes: {holes.Count}\n\\exits: {exitPoints.Count}");
         }
         
+        Print(input);
         return Sum(input).ToString();
+    }
+
+    private static bool PathInvalid(Dictionary<(int x, int y), Trace> solution, Dictionary<(int x, int y), (int x, int y)> connections, List<Hole> holes, (int x, int y) exit)
+    {
+        return solution.ContainsKey(connections[exit]) || holes.Any(hole => hole.InvalidPath(new(solution.Keys)));
     }
 
     private static void Apply(
@@ -119,5 +137,56 @@ public class PartTwo : PartOne
             previous = current;
             current = next;
         }
+    }
+    
+    private static List<Hole> GenerateHoles(Trace[,] circuit)
+    {
+        int groupNumber = 1;
+        int[,] numbered = new int[circuit.GetLength(0), circuit.GetLength(1)];
+        for (int i = 1; i < circuit.GetLength(0)-1; i++)
+        for (int j = 1; j < circuit.GetLength(1)-1; j++)
+        {
+            if (!circuit[i, j].Replacable)
+                continue;
+
+            if (circuit[i - 1, j].Replacable)
+            {
+                if (circuit[i, j - 1].Replacable)
+                {
+                    if (numbered[i - 1, j] == numbered[i, j - 1])
+                        numbered[i, j] = numbered[i, j - 1];
+                    else
+                    {
+                        numbered[i, j] = numbered[i, j - 1];
+                        numbered.Replace(numbered[i - 1, j], numbered[i, j - 1]);
+                    }
+                }
+                else
+                    numbered[i, j] = numbered[i - 1, j];
+            }
+            else if (circuit[i, j - 1].Replacable)
+                numbered[i, j] = numbered[i, j - 1];
+            else
+                numbered[i, j] = groupNumber++;
+        }
+
+        /*
+        for (int i = 0; i < numbered.GetLength(1); i++)
+        {
+            for (int j = 0; j < numbered.GetLength(0); j++)
+                Console.Write(numbered[j,i].ToString().PadRight(4, ' '));
+            Console.WriteLine();
+        }
+        */
+        
+        Dictionary<int, HashSet<(int x, int y)>> holes = new();
+        for (int i = 1; i < circuit.GetLength(0)-1; i++)
+        for (int j = 1; j < circuit.GetLength(1) - 1; j++)
+            if (numbered[i, j] != 0)
+            {
+                holes.TryAdd(numbered[i, j], new());
+                holes[numbered[i,j]].Add((i, j));
+            }
+        return holes.Values.Select(x => new Hole(circuit, x)).ToList();
     }
 }
