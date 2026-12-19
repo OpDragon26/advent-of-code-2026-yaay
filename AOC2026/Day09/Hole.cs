@@ -26,16 +26,21 @@ public class Hole
 
     public bool InvalidPath(HashSet<(int x, int y)> path)
     {
+        // if path is not relevant
+        if (!Traces.Any(path.Contains))
+            return false;
+        
         bool invalid = Exits.Count(x => !path.Contains(x)) == 0 && Traces.Count(x => !path.Contains(x)) != 0;
         if (invalid)
             return true;
+        
+        HashSet<(int x, int y)> neverVisited = new(Traces.Where(x => !path.Contains(x)));
         
         // go from each exit, try to see how many you can find
         foreach ((int x, int y) exit in Exits)
         {
             if (path.Contains(exit))
                 continue;
-            
             HashSet<(int x, int y)> foundExits = new();
 
             HashSet<(int x, int y)> explored = new();
@@ -49,6 +54,7 @@ public class Hole
                 // for each trace, if the neighbors are in the hole, add them to the next set of checks
                 foreach ((int x, int y) trace in current)
                 {
+                    neverVisited.Remove(trace);
                     explored.Add(trace);
                     if (Exits.Contains(trace))
                         foundExits.Add(trace);
@@ -69,6 +75,9 @@ public class Hole
             if (foundExits.Count % 2 == 1)
                 return true;
         }
+        
+        if (neverVisited.Count != 0)
+            return true;
         
         return false;
     }
